@@ -2,6 +2,7 @@
 
 namespace Shiplico\SymfonyBundle\Tests;
 
+use Shiplico\ShiplicoClient;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -39,7 +40,7 @@ final class BundleTest extends WebTestCase
 
         [$method, $url, $options] = self::getContainer()->get(FakeApi::class)->requests[0];
         self::assertSame('PUT', $method);
-        self::assertSame('https://api.shiplico.com/orders/1001', $url);
+        self::assertSame(ShiplicoClient::API_URL.'/orders/1001', $url);
         self::assertContains('Authorization: Bearer shiplico_test', $options['headers']);
         self::assertContains('Accept-Language: fr', $options['headers']);
     }
