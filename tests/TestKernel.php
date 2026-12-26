@@ -3,6 +3,7 @@
 namespace Shiplico\SymfonyBundle\Tests;
 
 use Shiplico\ShiplicoClient;
+use Shiplico\SymfonyBundle\DeliveryModes;
 use Shiplico\SymfonyBundle\ShiplicoBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
@@ -46,6 +47,7 @@ final class TestKernel extends Kernel
         $container->extension('shiplico', ['locale' => 'fr']);
         $container->services()
             ->alias('test.shiplico', ShiplicoClient::class)->public()
+            ->alias('test.delivery_modes', DeliveryModes::class)->public()
             ->set(FakeApi::class)->public()
             ->set(Listener::class)->public()->autoconfigure()
             ->set('logger', \Psr\Log\NullLogger::class)

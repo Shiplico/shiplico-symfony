@@ -4,6 +4,7 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
 
 use Psr\Http\Client\ClientInterface;
 use Shiplico\ShiplicoClient;
+use Shiplico\SymfonyBundle\DeliveryModes;
 use Shiplico\SymfonyBundle\Webhook\ShiplicoConsumer;
 use Shiplico\SymfonyBundle\Webhook\ShiplicoRequestParser;
 
@@ -20,10 +21,13 @@ return static function (ContainerConfigurator $container): void {
                 '$httpClient' => service(ClientInterface::class)->nullOnInvalid(),
             ])
 
+        ->set(DeliveryModes::class)
+            ->args([service(ShiplicoClient::class), service('cache.app')])
+
         ->set(ShiplicoRequestParser::class)
 
         ->set(ShiplicoConsumer::class)
-            ->args([service('event_dispatcher'), service('cache.app')])
+            ->args([service('event_dispatcher'), service('cache.app'), service(DeliveryModes::class)])
             ->tag('remote_event.consumer', ['consumer' => 'shiplico'])
     ;
 };

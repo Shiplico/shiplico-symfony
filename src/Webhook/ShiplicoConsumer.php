@@ -3,6 +3,8 @@
 namespace Shiplico\SymfonyBundle\Webhook;
 
 use Psr\Cache\CacheItemPoolInterface;
+use Shiplico\SymfonyBundle\DeliveryModes;
+use Shiplico\WebhookEvent;
 use Symfony\Component\RemoteEvent\Consumer\ConsumerInterface;
 use Symfony\Component\RemoteEvent\RemoteEvent;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -20,6 +22,7 @@ final class ShiplicoConsumer implements ConsumerInterface
     public function __construct(
         private readonly EventDispatcherInterface $dispatcher,
         private readonly CacheItemPoolInterface $cache,
+        private readonly DeliveryModes $modes,
     ) {
     }
 
@@ -32,6 +35,11 @@ final class ShiplicoConsumer implements ConsumerInterface
         $item = $this->cache->getItem('shiplico.webhook.'.hash('xxh128', $event->getId()));
         if ($item->isHit()) {
             return;
+        }
+
+        // Before the listeners, so they find the new modes.
+        if (WebhookEvent::DELIVERY_MODES_UPDATED === $event->getName()) {
+            $this->modes->refresh();
         }
 
         $this->dispatcher->dispatch($event->event);

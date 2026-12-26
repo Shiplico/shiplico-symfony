@@ -77,9 +77,40 @@ final class BundleTest extends WebTestCase
         self::assertSame([], $this->listener->calls);
     }
 
-    private function receive(string $id = 'msg_1', string $secret = self::SECRET): int
+    public function testTheCheckoutKeepsACopyOfTheDeliveryModes(): void
     {
-        $body = '{"type":"label.created","timestamp":"2026-12-25T09:30:00+00:00","data":{"trackingNumber":"6A123"}}';
+        $api = self::getContainer()->get(FakeApi::class);
+        $modes = self::getContainer()->get('test.delivery_modes');
+
+        self::assertSame(990, $modes->all()[0]->priceFor('DE', 800));
+        self::assertSame('Express delivery', $modes->all()[0]->name);
+        self::assertCount(1, $api->requests);
+
+        $api->mode = 'Tracked delivery';
+        self::assertSame(202, $this->receive(type: 'delivery_modes.updated'));
+        self::assertSame('Tracked delivery', $modes->all()[0]->name);
+        self::assertCount(2, $api->requests);
+    }
+
+    public function testTheCheckoutKeepsTheOldModesWhenTheApiFails(): void
+    {
+        $api = self::getContainer()->get(FakeApi::class);
+        $modes = self::getContainer()->get('test.delivery_modes');
+        $modes->all();
+
+        $cache = self::getContainer()->get('cache.app');
+        $item = $cache->getItem('shiplico.delivery_modes');
+        $cache->save($item->set(['expiresAt' => 0] + $item->get()));
+        $api->status = 403;
+
+        self::assertSame('Express delivery', $modes->all()[0]->name);
+        self::assertSame('Express delivery', $modes->all()[0]->name);
+        self::assertCount(2, $api->requests);
+    }
+
+    private function receive(string $id = 'msg_1', string $secret = self::SECRET, string $type = 'label.created'): int
+    {
+        $body = '{"type":"'.$type.'","timestamp":"2026-12-25T09:30:00+00:00","data":{"trackingNumber":"6A123"}}';
         $time = time();
         $signature = base64_encode(hash_hmac('sha256', "$id.$time.$body", (string) base64_decode(substr($secret, 6)), true));
         $this->client->request('POST', '/shiplico/webhook', server: [
