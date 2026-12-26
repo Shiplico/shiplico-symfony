@@ -1,0 +1,9 @@
+# Shiplico for Symfony
+
+[![CI](https://github.com/Shiplico/shiplico-symfony/actions/workflows/ci.yml/badge.svg)](https://github.com/Shiplico/shiplico-symfony/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/Shiplico/shiplico-symfony)](LICENSE)
+
+This bundle gives the client of the [Shiplico PHP SDK](https://github.com/Shiplico/shiplico-sdk-php) to a Symfony application. It also receives the webhooks of Shiplico and turns them into Symfony events.
+
+The API cannot create a label: a person confirms each batch in Shiplico.
+
