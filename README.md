@@ -59,3 +59,38 @@ final readonly class OrderSender
 
 The [SDK](https://github.com/Shiplico/shiplico-sdk-php) describes each call.
 
+## Webhooks
+
+1. Import the route in `config/routes/shiplico.yaml`:
+
+    ```yaml
+    shiplico:
+        resource: '@ShiplicoBundle/config/routes.php'
+    ```
+
+2. In Shiplico, open **Webhooks** and add the address `https://<your application>/shiplico/webhook`. Copy the secret into `SHIPLICO_WEBHOOK_SECRET`. Without the secret, every message is refused.
+
+3. Listen to the events. The name is `shiplico.` and the type of the message:
+
+    ```php
+    use Shiplico\WebhookEvent;
+    use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+    final class TrackingListener
+    {
+        #[AsEventListener('shiplico.label.created')]
+        public function onLabelCreated(WebhookEvent $event): void
+        {
+            // $event->data['order']['id'], $event->data['trackingNumber']
+        }
+    }
+    ```
+
+The types are `label.created`, `label.refused`, `label.cancelled`, `return.created`, `batch.completed` and `ping`. A listener of the class `WebhookEvent`, without a name, gets all of them.
+
+Shiplico waits 5 seconds for the answer, so put long work in a queue. When a listener fails, the answer is an error and Shiplico sends the message again, for almost six hours. After a success, the cache `cache.app` remembers the message for one day, and a repeat is ignored. Two servers must share this memory.
+
+When `simulated` is `true` in the data, the label is a specimen: do not send its number to the buyer.
+
+To handle the messages in a worker, send `Symfony\Component\RemoteEvent\Messenger\ConsumeRemoteEventMessage` to an async transport of Messenger.
+
