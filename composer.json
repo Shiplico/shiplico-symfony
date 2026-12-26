@@ -3,7 +3,7 @@
     "description": "Symfony bundle for the Shiplico API and its webhooks",
     "type": "symfony-bundle",
     "license": "MIT",
-    "keywords": ["shiplico", "symfony", "bundle", "shipping", "labels", "tracking", "webhook"],
+    "keywords": ["shiplico", "symfony", "bundle", "shipping", "checkout", "carriers", "labels", "tracking", "webhook"],
     "authors": [{"name": "Shiplico"}],
     "require": {
         "php": ">=8.2",

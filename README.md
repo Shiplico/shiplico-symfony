@@ -3,7 +3,12 @@
 [![CI](https://github.com/Shiplico/shiplico-symfony/actions/workflows/ci.yml/badge.svg)](https://github.com/Shiplico/shiplico-symfony/actions/workflows/ci.yml)
 [![License](https://img.shields.io/github/license/Shiplico/shiplico-symfony)](LICENSE)
 
-This bundle gives the client of the [Shiplico PHP SDK](https://github.com/Shiplico/shiplico-sdk-php) to a Symfony application. It also receives the webhooks of Shiplico and turns them into Symfony events.
+This bundle gives the client of the [Shiplico PHP SDK](https://github.com/Shiplico/shiplico-sdk-php) to a Symfony application. It covers the two parts of a delivery:
+
+- **At the checkout**: your buyers see the carriers of the shop, with the delay and the price for their address.
+- **After the payment**: Shiplico gets the order, checks the address and makes the label.
+
+The bundle also receives the webhooks of Shiplico and turns them into Symfony events.
 
 The API cannot create a label: a person confirms each batch in Shiplico.
 
@@ -59,6 +64,34 @@ final readonly class OrderSender
 
 The [SDK](https://github.com/Shiplico/shiplico-sdk-php) describes each call.
 
+### Checkout
+
+The merchant chooses the delivery modes, their countries and their prices under **Delivery modes** in Shiplico. Your checkout shows the ones that go to the buyer. The weight is in grams, and the amounts are in cents.
+
+```php
+use Shiplico\SymfonyBundle\DeliveryModes;
+
+#[Route('/checkout/delivery', methods: ['GET'])]
+public function delivery(DeliveryModes $modes, Cart $cart): JsonResponse
+{
+    $offers = [];
+    foreach ($modes->all() as $mode) {
+        $price = $mode->priceFor($cart->country, $cart->weight, $cart->amount, $cart->postalCode);
+        if (null !== $price) {
+            $offers[] = ['name' => $mode->name, 'carrier' => $mode->carrierName, 'delay' => $mode->description, 'price' => $price];
+        }
+    }
+
+    return $this->json($offers);
+}
+```
+
+`priceFor()` gives `null` when the mode does not go to the country, or when the cart is too heavy. The price is 0 when the goods reach the amount of the free delivery. Show only the modes in the currency of the cart. The price does not include the customs duties of the destination country.
+
+The cache `cache.app` keeps a copy for one day, so the checkout does not wait for the API. When the API does not answer, the checkout keeps the old modes. The bundle reads the modes again when the [webhook](#webhooks) `delivery_modes.updated` arrives.
+
+When the buyer pays, send the `name` of the mode in the field `deliveryMode` of the order: Shiplico then knows the carrier and the service of the label.
+
 ### Pickup points
 
 When the buyer chose a service with a pickup point, your page can show the points near their address. The weight is in grams.
@@ -105,7 +138,7 @@ Save the choice of the buyer, then send its `id` and its `network` in the fields
     }
     ```
 
-The types are `label.created`, `label.refused`, `label.cancelled`, `return.created`, `batch.completed` and `ping`. A listener of the class `WebhookEvent`, without a name, gets all of them.
+The types are `label.created`, `label.refused`, `label.cancelled`, `return.created`, `batch.completed`, `delivery_modes.updated` and `ping`. A listener of the class `WebhookEvent`, without a name, gets all of them.
 
 Shiplico waits 5 seconds for the answer, so put long work in a queue. When a listener fails, the answer is an error and Shiplico sends the message again, for almost six hours. After a success, the cache `cache.app` remembers the message for one day, and a repeat is ignored. Two servers must share this memory.
 
