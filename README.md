@@ -7,3 +7,9 @@ This bundle gives the client of the [Shiplico PHP SDK](https://github.com/Shipli
 
 The API cannot create a label: a person confirms each batch in Shiplico.
 
+## Requirements
+
+- Symfony 7.4 or later
+- PHP 8.2 or later
+- A Shiplico plan that includes the API: Pro, Business or Scale
+
