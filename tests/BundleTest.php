@@ -39,6 +39,16 @@ final class BundleTest extends WebTestCase
         self::assertSame(['any label.created', 'label 6A123'], $this->listener->calls);
     }
 
+    public function testARepeatedMessageIsIgnored(): void
+    {
+        $this->receive();
+        self::assertSame(202, $this->receive());
+        self::assertCount(2, $this->listener->calls);
+
+        $this->receive('msg_2');
+        self::assertCount(4, $this->listener->calls);
+    }
+
     private function receive(string $id = 'msg_1', string $secret = self::SECRET): int
     {
         $body = '{"type":"label.created","timestamp":"2026-12-25T09:30:00+00:00","data":{"trackingNumber":"6A123"}}';
