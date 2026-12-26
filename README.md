@@ -94,3 +94,15 @@ When `simulated` is `true` in the data, the label is a specimen: do not send its
 
 To handle the messages in a worker, send `Symfony\Component\RemoteEvent\Messenger\ConsumeRemoteEventMessage` to an async transport of Messenger.
 
+## Configuration
+
+```yaml
+# config/packages/shiplico.yaml
+shiplico:
+    api_key: '%env(SHIPLICO_KEY)%'
+    locale: fr # the language of the problems of an order: en or fr
+    max_retries: 2
+```
+
+Each option is optional.
+
