@@ -127,3 +127,6 @@ git push
 
 GitHub runs the tests, chooses the number from the commits, writes the changelog and creates the release. Packagist reads the new version from its tag.
 
+## License
+
+The bundle is available under the [MIT License](LICENSE).
