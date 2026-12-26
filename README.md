@@ -36,3 +36,26 @@ The API cannot create a label: a person confirms each batch in Shiplico.
     SHIPLICO_KEY=
     ```
 
+## Calls to the API
+
+Ask for the client in a constructor:
+
+```php
+use Shiplico\ShiplicoClient;
+
+final readonly class OrderSender
+{
+    public function __construct(
+        private ShiplicoClient $shiplico,
+    ) {
+    }
+
+    public function send(): void
+    {
+        $this->shiplico->orders->send('1001', ['reference' => 'CMD-1001']);
+    }
+}
+```
+
+The [SDK](https://github.com/Shiplico/shiplico-sdk-php) describes each call.
+
