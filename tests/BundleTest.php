@@ -59,6 +59,12 @@ final class BundleTest extends WebTestCase
         self::assertContains('label 6A123', $this->listener->calls);
     }
 
+    public function testABadSignatureIsRefused(): void
+    {
+        self::assertSame(401, $this->receive(secret: 'whsec_c2VjcmV0'));
+        self::assertSame([], $this->listener->calls);
+    }
+
     private function receive(string $id = 'msg_1', string $secret = self::SECRET): int
     {
         $body = '{"type":"label.created","timestamp":"2026-12-25T09:30:00+00:00","data":{"trackingNumber":"6A123"}}';
