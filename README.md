@@ -59,6 +59,25 @@ final readonly class OrderSender
 
 The [SDK](https://github.com/Shiplico/shiplico-sdk-php) describes each call.
 
+### Pickup points
+
+When the buyer chose a service with a pickup point, your page can show the points near their address. The weight is in grams.
+
+```php
+#[Route('/pickup-points', methods: ['GET'])]
+public function pickupPoints(ShiplicoClient $shiplico, #[MapQueryParameter] string $postalCode): JsonResponse
+{
+    return $this->json($shiplico->pickupPoints->list([
+        'deliveryMode' => 'Pickup point',
+        'country' => 'FR',
+        'postalCode' => $postalCode,
+        'weight' => 1600,
+    ]));
+}
+```
+
+Save the choice of the buyer, then send its `id` and its `network` in the fields `pickupPoint` and `pickupNetwork` of the order. The delivery mode is the one of your shop. A delivery rule in Shiplico must link it to a service with a pickup point.
+
 ## Webhooks
 
 1. Import the route in `config/routes/shiplico.yaml`:
