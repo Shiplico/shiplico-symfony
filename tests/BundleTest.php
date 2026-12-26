@@ -33,6 +33,17 @@ final class BundleTest extends WebTestCase
         restore_exception_handler();
     }
 
+    public function testTheClientUsesTheConfiguration(): void
+    {
+        self::getContainer()->get('test.shiplico')->orders->send('1001', ['reference' => 'CMD-1001']);
+
+        [$method, $url, $options] = self::getContainer()->get(FakeApi::class)->requests[0];
+        self::assertSame('PUT', $method);
+        self::assertSame('https://api.shiplico.com/orders/1001', $url);
+        self::assertContains('Authorization: Bearer shiplico_test', $options['headers']);
+        self::assertContains('Accept-Language: fr', $options['headers']);
+    }
+
     public function testAMessageReachesTheListeners(): void
     {
         self::assertSame(202, $this->receive());
