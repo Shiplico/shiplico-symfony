@@ -1,0 +1,40 @@
+{
+    "name": "shiplico/shiplico-symfony",
+    "description": "Symfony bundle for the Shiplico API and its webhooks",
+    "type": "symfony-bundle",
+    "license": "MIT",
+    "keywords": ["shiplico", "symfony", "bundle", "shipping", "labels", "tracking", "webhook"],
+    "authors": [{"name": "Shiplico"}],
+    "require": {
+        "php": ">=8.2",
+        "psr/cache": "^3.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/http-client": "^1.0",
+        "shiplico/shiplico-sdk-php": "^0.1",
+        "symfony/config": "^7.4 || ^8.0",
+        "symfony/dependency-injection": "^7.4 || ^8.0",
+        "symfony/framework-bundle": "^7.4 || ^8.0",
+        "symfony/http-foundation": "^7.4 || ^8.0",
+        "symfony/http-kernel": "^7.4 || ^8.0",
+        "symfony/remote-event": "^7.4 || ^8.0",
+        "symfony/webhook": "^7.4 || ^8.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.60",
+        "nyholm/psr7": "^1.8",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11.5",
+        "symfony/browser-kit": "^7.4 || ^8.0",
+        "symfony/http-client": "^7.4 || ^8.0"
+    },
+    "autoload": {
+        "psr-4": {"Shiplico\\SymfonyBundle\\": "src/"}
+    },
+    "autoload-dev": {
+        "psr-4": {"Shiplico\\SymfonyBundle\\Tests\\": "tests/"}
+    },
+    "config": {
+        "allow-plugins": {"php-http/discovery": false},
+        "sort-packages": true
+    }
+}
